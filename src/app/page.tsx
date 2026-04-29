@@ -216,13 +216,6 @@ const pricingData = {
   ],
 };
 
-const testimonials = [
-  { quote: "We switched from paper records and the difference is night and day. Queue times dropped, billing errors vanished, and my staff love using the system.", name: "Dr. Faizal Rahman", role: "Klinik Care 360, Klang" },
-  { quote: "Inventory tracking alone saved us thousands in expired stock every quarter. Panel claims that took hours now take minutes with auto-submission.", name: "Dr. Mei Ling", role: "Klinik Care 360, Puchong" },
-  { quote: "Finally a system built for Malaysian GP clinics. No bloat, no unnecessary features — just what we actually need to see patients efficiently.", name: "Dr. Rajan Krishnan", role: "Klinik Keluarga Sri Muda, Shah Alam" },
-];
-
-const clinics = ["Klinik Care 360 Puchong", "Klinik Care 360 Klang", "Klinik Keluarga Sri Muda", "Klinik Famili Subang", "Klinik Primer Setia Alam", "Klinik Sihat Seri Kembangan"];
 
 const queuePatients = [
   { no: "A001", name: "Ahmad bin Ismail", ic: "850612-**-5273", status: "Consulting", time: "9:02 AM" },
@@ -364,26 +357,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Social Proof Bar */}
+      {/* Built-for-Malaysia Bar — honest early-stage framing, no fake metrics */}
       <section className="py-10 px-6 border-y border-gray-100 bg-gray-50/50">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+          <p className="text-xs text-gray-400 text-center mb-6 uppercase tracking-wider font-medium">Built for Malaysian GP practices</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { value: "10,000+", label: "Patients Managed" },
-              { value: "6", label: "Clinics Onboarded" },
-              { value: "50,000+", label: "Consultations Recorded" },
-              { value: "99.9%", label: "Uptime" },
+              { value: "MyKad", label: "Native registration" },
+              { value: "ICD-10", label: "Diagnosis coding" },
+              { value: "SST + PDPA", label: "Compliant" },
+              { value: "Cloud", label: "Nothing to install" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="text-2xl md:text-3xl font-bold text-foreground">{stat.value}</div>
                 <div className="text-xs text-gray-400 mt-1">{stat.label}</div>
               </div>
-            ))}
-          </div>
-          <p className="text-xs text-gray-400 text-center mb-4 uppercase tracking-wider font-medium">Trusted by clinics across Malaysia</p>
-          <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-2">
-            {clinics.map((name) => (
-              <span key={name} className="text-sm text-gray-500 font-medium whitespace-nowrap">{name}</span>
             ))}
           </div>
         </div>
@@ -902,35 +890,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section id="testimonials" className="py-24 px-6 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-xl mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Trusted by doctors<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">Hear from doctors who have transformed their practice with ScaleGP.</p>
+      {/* Why we built this — honest founder story instead of fake testimonials */}
+      <section id="why" className="py-24 px-6 bg-gray-50">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-coral mb-3">Founding partners welcome</span>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Built inside a working clinic<span className="text-coral">.</span></h2>
+            <p className="text-gray-500 text-lg">Not yet another SaaS pitch — every feature here was designed because the clinic actually needed it.</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t) => (
-              <div key={t.name} className="p-8 rounded-2xl bg-white border border-gray-100">
-                <div className="flex gap-1 mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <svg key={i} className="w-5 h-5 text-coral" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  ))}
-                </div>
-                <p className="text-gray-600 mb-6 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-coral/10 text-coral flex items-center justify-center text-sm font-bold">
-                    {t.name.split(" ").filter((_, idx) => idx === 0 || idx === t.name.split(" ").length - 1).map(n => n[0]).join("")}
-                  </div>
-                  <div>
-                    <div className="font-semibold text-sm">{t.name}</div>
-                    <div className="text-gray-400 text-sm">{t.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
+
+          <div className="grid md:grid-cols-3 gap-6 mb-10">
+            <div className="p-6 rounded-2xl bg-white border border-gray-100">
+              <div className="text-3xl mb-3">🩺</div>
+              <h3 className="font-semibold mb-2">Live in a real GP clinic</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">ScaleGP runs daily at a working Malaysian GP practice — patient registration, billing, panel claims, dispensary, the lot. We use what we ship.</p>
+            </div>
+            <div className="p-6 rounded-2xl bg-white border border-gray-100">
+              <div className="text-3xl mb-3">⚡</div>
+              <h3 className="font-semibold mb-2">Ship every week</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">When the clinic team hits a rough edge, we usually fix it the same week. Friction at the front desk is what shapes the roadmap — not enterprise feature lists.</p>
+            </div>
+            <div className="p-6 rounded-2xl bg-white border border-gray-100">
+              <div className="text-3xl mb-3">🤝</div>
+              <h3 className="font-semibold mb-2">Honest about the early stage</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">No fake numbers, no fluff testimonials. We're early. Onboard now and we'll work directly with you to make ScaleGP fit your clinic.</p>
+            </div>
+          </div>
+
+          <div className="bg-white border border-coral/20 rounded-2xl p-8 text-center">
+            <h3 className="text-xl font-semibold mb-2">Be one of our first clinic partners</h3>
+            <p className="text-sm text-gray-500 mb-5 max-w-2xl mx-auto">
+              We're onboarding a small group of Malaysian GP clinics this year — direct access to the team, custom feature requests, and locked-in launch pricing.
+            </p>
+            <a href="#contact" className="inline-flex items-center justify-center bg-foreground hover:bg-gray-800 text-white text-sm font-medium px-6 py-3 rounded-full transition-colors">
+              Get a Demo
+            </a>
           </div>
         </div>
       </section>
@@ -1073,7 +1067,7 @@ export default function Home() {
                 <li><a href="#features" className="hover:text-foreground transition-colors">Features</a></li>
                 <li><a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a></li>
                 <li><a href="#workflow" className="hover:text-foreground transition-colors">How It Works</a></li>
-                <li><a href="#testimonials" className="hover:text-foreground transition-colors">Testimonials</a></li>
+                <li><a href="#why" className="hover:text-foreground transition-colors">Why ScaleGP</a></li>
               </ul>
             </div>
             <div>
