@@ -97,6 +97,34 @@ function IconQueue() {
     </svg>
   );
 }
+function IconStar() {
+  return (
+    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+    </svg>
+  );
+}
+function IconLoyalty() {
+  return (
+    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+    </svg>
+  );
+}
+function IconShare() {
+  return (
+    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+    </svg>
+  );
+}
+function IconPackage() {
+  return (
+    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5m14.8.8l-1.402-1.402c-1.232-1.232-3.23-1.232-4.462 0l-3.181 3.181M14.25 3.104c.251.023.501.05.75.082M19.8 15.3v3.45a1.5 1.5 0 01-1.5 1.5H5.7a1.5 1.5 0 01-1.5-1.5v-7.84M9.75 3.104a24.301 24.301 0 014.5 0m-3.75 4.146V11.25h3M3.75 7.5l8.25-3.75 8.25 3.75" />
+    </svg>
+  );
+}
 
 /* ─── Data ─── */
 
@@ -104,12 +132,15 @@ const features = [
   { title: "MyKad Registration", description: "Scan MyKad to auto-fill patient details — name, IC number, address, and DOB. Zero manual entry, zero typos.", icon: <IconMyKad /> },
   { title: "Electronic Medical Records", description: "Complete EMR with consultation notes, diagnosis (ICD-10), prescriptions, and investigation orders. Full patient history at a glance.", icon: <IconEMR /> },
   { title: "Inventory & Dispensary", description: "Batch tracking, expiry alerts, auto-deduction on dispensing, and low-stock notifications. Never dispense expired medication again.", icon: <IconInventory /> },
-  { title: "Panel Billing & Claims", description: "Cash, panel (AIA, Allianz, Prudential, etc.), and corporate billing with SST compliance. Submit claims digitally in minutes.", icon: <IconBilling /> },
+  { title: "Panel Billing & Claims", description: "Cash, panel, and corporate billing with claim batches, AR aging, and statements. Track every panel invoice from submission to payment.", icon: <IconBilling /> },
   { title: "QR-Code MC & Letters", description: "Generate medical certificates and referral letters with QR verification. Employers scan to verify — no more fake MCs.", icon: <IconQR /> },
   { title: "Reports & Analytics", description: "Daily collections, patient visits, top diagnoses, medication usage, and revenue breakdown. Data-driven decisions for your practice.", icon: <IconReports /> },
   { title: "TV Queue Display", description: "Connect any TV to show a live patient queue board in your waiting area. Patients see their number, reducing counter enquiries.", icon: <IconTV /> },
-  { title: "WhatsApp Notifications", description: "Send appointment reminders, queue updates, and prescription refill alerts directly to patients via WhatsApp.", icon: <IconWhatsApp /> },
-  { title: "Multi-Branch Management", description: "Manage multiple clinic branches from a single dashboard. Unified inventory, shared patient records, and branch-level reports.", icon: <IconMultiBranch /> },
+  { title: "Post-Visit WhatsApp", description: "One-tap composer sends bill, MC, care sheet, follow-up reminders, and review link directly to the patient's WhatsApp after billing.", icon: <IconWhatsApp /> },
+  { title: "Google Review Engine", description: "Built-in feedback funnel — 5-star ratings redirect to your Google review page; lower ratings stay private. Track click-through and grow your online presence.", icon: <IconStar /> },
+  { title: "Loyalty Rewards", description: "Auto-track visit milestones and reward returning patients. Configurable discount on every Nth visit — drives retention without staff effort.", icon: <IconLoyalty /> },
+  { title: "Patient Documents on WhatsApp", description: "Bills, medical certificates, care sheets, and patient education guides become tap-to-view links — no printing, no email, no paper trail to chase.", icon: <IconShare /> },
+  { title: "Custom Investigation Packages", description: "Bundle lab tests into branded screening packages with your own pricing. Sell health screenings as one-click add-ons during consultation.", icon: <IconPackage /> },
 ];
 
 const comingSoon = [
@@ -117,6 +148,7 @@ const comingSoon = [
   { title: "LHDN e-Invoice (MyInvois)", description: "Full compliance with LHDN e-Invoice requirements. Auto-generate and submit e-invoices directly from billing.", icon: <IconEInvoice /> },
   { title: "Telehealth Video Consult", description: "Integrated video consultations with secure patient links. Consult remotely without leaving the system.", icon: <IconTelehealth /> },
   { title: "Patient Mobile App", description: "Patients join queue remotely, view their turn, receive notifications, and access their visit history from their phone.", icon: <IconQueue /> },
+  { title: "Multi-Branch Management", description: "Manage multiple clinic branches from a single dashboard. Unified inventory, shared patient records, and branch-level reports.", icon: <IconMultiBranch /> },
 ];
 
 const workflow = [
@@ -140,7 +172,7 @@ const pricingData = {
       name: "Professional",
       price: "299",
       description: "For established clinics needing full features",
-      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims", "QR-verified MC & letters", "TV queue display", "WhatsApp notifications", "Reports & analytics", "Priority support"],
+      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Post-visit WhatsApp + patient documents", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
       cta: "Request a Demo",
       highlighted: true,
     },
@@ -167,7 +199,7 @@ const pricingData = {
       name: "Professional",
       price: "239",
       description: "For established clinics needing full features",
-      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims", "QR-verified MC & letters", "TV queue display", "WhatsApp notifications", "Reports & analytics", "Priority support"],
+      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Post-visit WhatsApp + patient documents", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
       cta: "Request a Demo",
       highlighted: true,
       savings: "Save RM 720/yr",
@@ -687,7 +719,7 @@ export default function Home() {
               <h3 className="text-xl font-semibold">Coming Soon</h3>
               <span className="text-xs bg-coral/10 text-coral font-medium px-3 py-1 rounded-full">In Development</span>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
               {comingSoon.map((feature) => (
                 <div key={feature.title} className="relative p-6 rounded-2xl border border-dashed border-gray-200 bg-gray-50/50">
                   <div className="w-10 h-10 rounded-lg bg-white border border-gray-100 flex items-center justify-center mb-4 text-gray-400">
@@ -833,8 +865,10 @@ export default function Home() {
                     { feature: "Panel Billing & Claims", scalegp: true, budget: false, mid: true, enterprise: true },
                     { feature: "QR-Verified MC & Letters", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
                     { feature: "TV Queue Display", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
-                    { feature: "WhatsApp Notifications", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
-                    { feature: "Multi-Branch Dashboard", scalegp: true, budget: false, mid: "Varies", enterprise: true },
+                    { feature: "Post-Visit WhatsApp + Documents", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
+                    { feature: "Google Review Engine", scalegp: true, budget: false, mid: false, enterprise: false },
+                    { feature: "Loyalty Rewards & Retention", scalegp: true, budget: false, mid: false, enterprise: false },
+                    { feature: "Multi-Branch Dashboard", scalegp: "Coming", budget: false, mid: "Varies", enterprise: true },
                     { feature: "Cloud-Based (No Install)", scalegp: true, budget: "Varies", mid: true, enterprise: "Varies" },
                     { feature: "Reports & Analytics", scalegp: true, budget: "Basic", mid: true, enterprise: true },
                     { feature: "Priority Support", scalegp: true, budget: false, mid: "Varies", enterprise: true },
