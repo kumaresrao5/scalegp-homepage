@@ -1,22 +1,112 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
-  --color-coral: #ff4d3a;
-  --color-coral-dark: #e63e2d;
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f5f5f5;
-  --color-gray-200: #e5e5e5;
-  --color-gray-400: #a3a3a3;
-  --color-gray-500: #737373;
-  --color-gray-600: #525252;
-  --color-gray-800: #262626;
-  --color-gray-900: #171717;
-  --font-sans: var(--font-inter);
+  /* Ledger palette */
+  --color-background: #F6F1E7; /* Ledger Paper */
+  --color-foreground: #16223E; /* Cobalt Ledger Ink */
+  --color-ledger-red: #FF4D3A; /* Ledger Red Stamp */
+  --color-ledger-red-dark: #E63E2D;
+  --color-rule: #C9D2DE; /* Rule Hairline */
+  --color-muted-ink: #5B6472;
+  --color-paper-white: #FFFFFF;
+
+  /* Legacy aliases (kept so old classes still compile; mapped to ledger) */
+  --color-coral: #FF4D3A;
+  --color-coral-dark: #E63E2D;
+  --color-gray-50: #f6f1e7;
+  --color-gray-100: #ece6da;
+  --color-gray-200: #c9d2de;
+  --color-gray-400: #8a93a3;
+  --color-gray-500: #5b6472;
+  --color-gray-600: #465064;
+  --color-gray-800: #24304f;
+  --color-gray-900: #16223e;
+
+  /* Fonts */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Ledger shadows (hard offset, no blur) */
+  --shadow-page-lift: 0 2px 0 rgba(22, 34, 62, 0.08);
+  --shadow-stamp-press: 0 1px 3px rgba(255, 77, 58, 0.25);
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
+}
+
+/* The Tabular Numerals Rule — every price, count, figure */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page-lift hard offset shadow utility */
+.shadow-page-lift {
+  box-shadow: 0 2px 0 rgba(22, 34, 62, 0.08);
+}
+
+/* Bound-ledger spine: stacked hairline layers offset 2px (hero / major breaks) */
+.ledger-spine {
+  box-shadow:
+    0 2px 0 rgba(22, 34, 62, 0.08),
+    4px 4px 0 #C9D2DE,
+    8px 8px 0 rgba(201, 210, 222, 0.5);
+}
+
+/* Ink selection — the page is paper */
+::selection {
+  background: #16223e;
+  color: #f6f1e7;
+}
+
+/* Keyboard focus reads as red ink */
+:focus-visible {
+  outline: 2px solid #e63e2d;
+  outline-offset: 2px;
+}
+
+/* Underline-only ledger input: a blank waiting to be filled in */
+.ledger-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(22, 34, 62, 0.55);
+  border-radius: 0;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+  color: #16223e;
+  transition: border-color 150ms ease-out;
+}
+.ledger-input::placeholder {
+  color: rgba(91, 100, 114, 0.55);
+}
+.ledger-input:focus {
+  outline: none;
+  border-bottom-color: #e63e2d;
+}
+
+/* Stamp-in: the hero ledger's one authored moment */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.7);
+  }
+  62% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+.animate-stamp-in {
+  animation: stamp-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) 0.6s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-in {
+    animation: none;
+  }
 }

@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import Stamp from "@/components/Stamp";
 
-/* ─── SVG Icon Components (replacing emojis) ─── */
+/* ─── SVG Icon Components ─── */
 
 function IconMyKad() {
   return (
@@ -126,7 +127,19 @@ function IconPackage() {
   );
 }
 
-/* ─── Data ─── */
+/* Small ink tick used in lists and tables */
+function Tick({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+    </svg>
+  );
+}
+
+const whatsAppPath =
+  "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z";
+
+/* ─── Data (product facts — preserve exactly) ─── */
 
 const features = [
   { title: "MyKad Registration", description: "Scan MyKad to auto-fill patient details — name, IC number, address, and DOB. Zero manual entry, zero typos.", icon: <IconMyKad /> },
@@ -216,7 +229,6 @@ const pricingData = {
   ],
 };
 
-
 const queuePatients = [
   { no: "A001", name: "Ahmad bin Ismail", ic: "850612-**-5273", status: "Consulting", time: "9:02 AM" },
   { no: "A002", name: "Siti Nurhaliza bt Kamal", ic: "910304-**-6182", status: "Waiting", time: "9:15 AM" },
@@ -225,7 +237,107 @@ const queuePatients = [
   { no: "A005", name: "Nurul Izzah bt Hassan", ic: "880529-**-7126", status: "Waiting", time: "9:31 AM" },
 ];
 
-/* ─── Component ─── */
+/* The hero ledger: real market rates vs ScaleGP, entered in ink.
+   Figures sourced from the public comparison data (as of March 2026). */
+const heroLedgerRows = [
+  { no: "01", provider: "Budget CMS", detail: "Klinify · Arbirage · SihatKu", monthly: "RM 10–100", lockIn: "Varies", setupFee: "Yes" },
+  { no: "02", provider: "Mid-Range CMS", detail: "kumoDoc · Aoikumo · Cliniko", monthly: "RM 125–390", lockIn: "Varies", setupFee: "Varies" },
+  { no: "03", provider: "Enterprise CMS", detail: "PowerClinic · CxSYS · Plato", monthly: "RM 599+", lockIn: "Contract", setupFee: "Yes" },
+];
+
+const comparisonRows = [
+  { feature: "Transparent Pricing", scalegp: true, budget: "Varies", mid: false, enterprise: false },
+  { feature: "No Setup Fee", scalegp: true, budget: false, mid: "Varies", enterprise: false },
+  { feature: "No Lock-in Contract", scalegp: true, budget: "Varies", mid: "Varies", enterprise: false },
+  { feature: "MyKad Auto-Registration", scalegp: true, budget: false, mid: true, enterprise: true },
+  { feature: "Full EMR & ICD-10", scalegp: true, budget: false, mid: true, enterprise: true },
+  { feature: "Inventory & Batch Tracking", scalegp: true, budget: false, mid: "Varies", enterprise: true },
+  { feature: "Panel Billing & Claims", scalegp: true, budget: false, mid: true, enterprise: true },
+  { feature: "QR-Verified MC & Letters", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
+  { feature: "TV Queue Display", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
+  { feature: "Post-Visit WhatsApp + Documents", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
+  { feature: "Google Review Engine", scalegp: true, budget: false, mid: false, enterprise: false },
+  { feature: "Loyalty Rewards & Retention", scalegp: true, budget: false, mid: false, enterprise: false },
+  { feature: "Multi-Branch Dashboard", scalegp: "Coming", budget: false, mid: "Varies", enterprise: true },
+  { feature: "Cloud-Based (No Install)", scalegp: true, budget: "Varies", mid: true, enterprise: "Varies" },
+  { feature: "Reports & Analytics", scalegp: true, budget: "Basic", mid: true, enterprise: true },
+  { feature: "Priority Support", scalegp: true, budget: false, mid: "Varies", enterprise: true },
+];
+
+const faqs = [
+  {
+    q: "How long does it take to set up ScaleGP for my clinic?",
+    a: "Most clinics are up and running within 1–2 days. We handle the initial setup, data migration from your existing system, and provide on-site or remote training for your staff.",
+  },
+  {
+    q: "Can I migrate my existing patient records into ScaleGP?",
+    a: "Yes. We support data migration from most major clinic systems used in Malaysia. Our team will handle the migration process to ensure no patient data is lost.",
+  },
+  {
+    q: "Is my clinic data safe and PDPA compliant?",
+    a: "Absolutely. All data is encrypted at rest and in transit, stored on secure cloud servers, and fully compliant with Malaysia's Personal Data Protection Act (PDPA). We perform regular security audits.",
+  },
+  {
+    q: "Do I need to install any software or hardware?",
+    a: "ScaleGP is fully cloud-based — you only need a web browser. It works on any computer, tablet, or phone. For MyKad scanning, we support standard USB card readers. For the queue display, any TV with a browser will do.",
+  },
+  {
+    q: "What happens if my internet goes down?",
+    a: "ScaleGP includes offline resilience for critical functions. Queued patients and in-progress consultations remain accessible. Once connectivity is restored, everything syncs automatically.",
+  },
+  {
+    q: "Can I use ScaleGP for panel claims (AIA, Allianz, etc.)?",
+    a: "Yes. ScaleGP supports digital panel claim submission for major insurers in Malaysia. Claims that used to take hours of manual work can be submitted in minutes.",
+  },
+  {
+    q: "Is there a contract or lock-in period?",
+    a: "No. All plans are month-to-month with no lock-in. You can cancel anytime. Annual plans offer a 20% discount but can still be cancelled with a prorated refund.",
+  },
+];
+
+/* ─── Shared ledger primitives ─── */
+
+/** Ruled-box chip: sharp corners, hairline border, mono uppercase. */
+function Chip({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "ink" | "red" }) {
+  const tones = {
+    muted: "border-rule text-muted-ink",
+    ink: "border-foreground/60 text-foreground",
+    red: "border-ledger-red-dark text-ledger-red-dark",
+  };
+  return (
+    <span className={`inline-flex items-center border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] ${tones[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Section header: headline over a ruled underline, folio reference at right. */
+function FolioHeader({ folio, title, sub }: { folio: string; title: React.ReactNode; sub?: string }) {
+  return (
+    <div className="mb-12">
+      <div className="flex items-end justify-between gap-6 border-b-2 border-foreground/70 pb-4">
+        <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-balance">{title}</h2>
+        <span className="hidden sm:block shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-ink pb-1.5">{folio}</span>
+      </div>
+      {sub && <p className="mt-4 max-w-2xl text-muted-ink leading-relaxed">{sub}</p>}
+    </div>
+  );
+}
+
+/** Ledger page chrome for product mockups: a white leaf laid on the desk. */
+function LedgerPage({ reference, title, children, spine = false }: { reference: string; title: string; children: React.ReactNode; spine?: boolean }) {
+  return (
+    <div className={`bg-paper-white border border-rule rounded-[2px] ${spine ? "ledger-spine" : "shadow-page-lift"}`}>
+      <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-2.5">
+        <span className="font-mono text-[11px] text-muted-ink truncate">{title}</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink shrink-0">{reference}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* ─── Page ─── */
 
 export default function Home() {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
@@ -234,261 +346,286 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Image src="/logo.png" alt="ScaleGP" width={140} height={36} priority />
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-gray-600 hover:text-foreground transition-colors">Features</a>
-            <a href="#workflow" className="text-sm text-gray-600 hover:text-foreground transition-colors">How It Works</a>
-            <a href="#pricing" className="text-sm text-gray-600 hover:text-foreground transition-colors">Pricing</a>
-            <a href="#faq" className="text-sm text-gray-600 hover:text-foreground transition-colors">FAQ</a>
+      {/* Navigation — mono labels on a single hairline, no floating bar */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-rule">
+        <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+          <a href="#" aria-label="ScaleGP home">
+            <Image src="/logo.png" alt="ScaleGP" width={128} height={33} priority />
+          </a>
+          <div className="hidden md:flex items-center gap-7">
+            {[
+              ["#features", "Features"],
+              ["#workflow", "How It Works"],
+              ["#pricing", "Pricing"],
+              ["#faq", "FAQ"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="font-mono text-xs uppercase tracking-[0.14em] text-muted-ink hover:text-foreground hover:underline underline-offset-8 decoration-ledger-red decoration-2 transition-colors">
+                {label}
+              </a>
+            ))}
           </div>
-          <div className="flex items-center gap-3">
-            <a href="https://cms.scalex.my/login" className="hidden sm:inline-flex text-sm text-gray-600 hover:text-foreground font-medium px-4 py-2 transition-colors">Log In</a>
-            <a href="#contact" className="bg-coral hover:bg-coral-dark text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors">Get a Demo</a>
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 text-gray-600 hover:text-foreground" aria-label="Menu">
+          <div className="flex items-center gap-4">
+            <a href="https://cms.scalex.my/login" className="hidden sm:inline-flex font-mono text-xs uppercase tracking-[0.14em] text-muted-ink hover:text-foreground transition-colors">
+              Log In
+            </a>
+            <a href="#contact" className="hidden sm:inline-flex items-center border-[1.5px] border-foreground rounded-[2px] px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-foreground hover:bg-foreground hover:text-background transition-colors">
+              Get a Demo
+            </a>
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 text-foreground" aria-label="Menu" aria-expanded={mobileMenuOpen}>
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                {mobileMenuOpen
-                  ? <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                }
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                )}
               </svg>
             </button>
           </div>
         </div>
-        {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100 px-6 py-4 space-y-3">
-            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block text-sm text-gray-600 hover:text-foreground py-1">Features</a>
-            <a href="#workflow" onClick={() => setMobileMenuOpen(false)} className="block text-sm text-gray-600 hover:text-foreground py-1">How It Works</a>
-            <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block text-sm text-gray-600 hover:text-foreground py-1">Pricing</a>
-            <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="block text-sm text-gray-600 hover:text-foreground py-1">FAQ</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block text-sm text-coral font-medium py-1">Request a Demo</a>
+          <div className="md:hidden bg-background border-t border-rule px-6 py-4 space-y-1">
+            {[
+              ["#features", "Features"],
+              ["#workflow", "How It Works"],
+              ["#pricing", "Pricing"],
+              ["#faq", "FAQ"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="block border-b border-rule py-3 font-mono text-xs uppercase tracking-[0.14em] text-muted-ink">
+                {label}
+              </a>
+            ))}
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ledger-red-dark">
+              Request a Demo
+            </a>
           </div>
         )}
       </nav>
 
-      {/* Hero */}
-      <section className="pt-32 pb-16 px-6">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+      {/* Hero — the ledger is the first viewport */}
+      <section className="pt-28 md:pt-36 pb-16 px-6">
+        <div className="max-w-[1200px] mx-auto grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-12 lg:gap-16 items-center">
           <div>
-            <div className="inline-flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full px-4 py-1.5 mb-8">
-              <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
-              <span className="text-sm text-gray-600">Built for Malaysian GP Clinics</span>
+            <div className="mb-7">
+              <Chip>Built for Malaysian GP Clinics</Chip>
             </div>
-            <h1 className="text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-              The smarter way
-              <br />
-              <span className="text-gray-400">to run your clinic</span>
-              <span className="text-coral">.</span>
+            <h1 className="font-display font-semibold tracking-tight text-balance leading-[1.05] text-[clamp(2.5rem,6vw,4rem)] mb-6">
+              Clinic software that shows its numbers<span className="text-ledger-red">.</span>
             </h1>
-            <p className="text-lg text-gray-500 max-w-xl mb-8 leading-relaxed">
-              From queue to billing, everything in one seamless platform built specifically for Malaysian GP practices.
+            <p className="text-muted-ink max-w-xl mb-9 leading-relaxed text-[1.0625rem]">
+              ScaleGP runs the full day of a Malaysian GP practice — queue, consultation, dispensary, billing, panel
+              claims. We ask you to trust our system with your books, so ours are open: our price is entered in the
+              ledger, beside everyone else&apos;s.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
-              <a href="#contact" className="inline-flex items-center justify-center bg-foreground text-white text-base font-medium px-8 py-4 rounded-full hover:bg-gray-800 transition-colors">
-                Request a Demo
-                <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            <div className="flex flex-wrap items-center gap-8 mb-10">
+              <Stamp href="#contact" />
+              <a href="#compare" className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-foreground border-b-2 border-foreground/60 pb-1 hover:border-ledger-red transition-colors">
+                See the full comparison
+                <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
                 </svg>
               </a>
-              <a href="#features" className="inline-flex items-center justify-center border border-gray-200 text-base font-medium px-8 py-4 rounded-full hover:bg-gray-50 transition-colors">Explore Features</a>
             </div>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-ink">
               {["SST Compliant", "PDPA Compliant", "Cloud-Based", "MyKad Integration"].map((badge) => (
                 <span key={badge} className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+                  <Tick className="w-3.5 h-3.5 text-foreground" />
                   {badge}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Mock Dashboard */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl shadow-gray-200/60 overflow-hidden">
-            <div className="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
-              <div className="flex gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-red-400" />
-                <span className="w-3 h-3 rounded-full bg-yellow-400" />
-                <span className="w-3 h-3 rounded-full bg-green-400" />
-              </div>
-              <span className="text-xs text-gray-400 ml-2 font-mono">cms.scalex.my — Queue</span>
+          {/* The hero ledger: our row already entered in red ink */}
+          <div className="bg-paper-white border border-rule rounded-[2px] ledger-spine">
+            <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-foreground">
+                Panel — Software Subscriptions
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-ink">FY 2026</span>
             </div>
-            <div className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <div className="text-sm font-semibold">Live Queue — Klinik Care 360</div>
-                  <div className="text-xs text-gray-400">Monday, 16 Mar 2026 &middot; Dr. Faizal</div>
-                </div>
-                <span className="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">5 patients</span>
-              </div>
-              <div className="overflow-hidden rounded-xl border border-gray-100">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="bg-gray-50 text-gray-500 text-left">
-                      <th className="px-3 py-2.5 font-medium">No.</th>
-                      <th className="px-3 py-2.5 font-medium">Patient Name</th>
-                      <th className="px-3 py-2.5 font-medium hidden sm:table-cell">IC</th>
-                      <th className="px-3 py-2.5 font-medium">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {queuePatients.map((p) => (
-                      <tr key={p.no} className="border-t border-gray-50">
-                        <td className="px-3 py-2.5 font-mono font-bold text-foreground">{p.no}</td>
-                        <td className="px-3 py-2.5">
-                          <div className="font-medium text-foreground">{p.name}</div>
-                          <div className="text-gray-400 sm:hidden">{p.ic}</div>
-                        </td>
-                        <td className="px-3 py-2.5 text-gray-400 hidden sm:table-cell font-mono">{p.ic}</td>
-                        <td className="px-3 py-2.5">
-                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium ${p.status === "Consulting" ? "bg-blue-50 text-blue-600" : p.status === "Dispensary" ? "bg-amber-50 text-amber-600" : "bg-gray-100 text-gray-500"}`}>
-                            {p.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="flex items-baseline justify-between gap-4 px-5 pt-4 pb-3">
+              <span className="font-display text-sm font-semibold">Account: Clinic Management System</span>
+              <span className="hidden sm:block font-mono text-[11px] text-muted-ink">Compiled Mar 2026</span>
+            </div>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-y border-rule text-left font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">
+                  <th className="py-2 pl-5 pr-2 font-medium w-10">No.</th>
+                  <th className="py-2 px-2 font-medium">Provider</th>
+                  <th className="py-2 px-2 font-medium text-right">Monthly</th>
+                  <th className="hidden sm:table-cell py-2 px-2 font-medium">Lock-in</th>
+                  <th className="hidden sm:table-cell py-2 pl-2 pr-5 font-medium">Setup fee</th>
+                </tr>
+              </thead>
+              <tbody>
+                {heroLedgerRows.map((row) => (
+                  <tr key={row.no} className="border-b border-rule">
+                    <td className="py-3 pl-5 pr-2 font-mono text-xs text-muted-ink tabular-nums">{row.no}</td>
+                    <td className="py-3 px-2">
+                      <div className="font-medium text-foreground text-[0.9375rem]">{row.provider}</div>
+                      <div className="font-mono text-[10px] text-muted-ink mt-0.5">{row.detail}</div>
+                    </td>
+                    <td className="py-3 px-2 text-right font-mono text-[0.8125rem] tabular-nums text-foreground whitespace-nowrap">{row.monthly}</td>
+                    <td className="hidden sm:table-cell py-3 px-2 font-mono text-[0.8125rem] text-muted-ink">{row.lockIn}</td>
+                    <td className="hidden sm:table-cell py-3 pl-2 pr-5 font-mono text-[0.8125rem] text-muted-ink">{row.setupFee}</td>
+                  </tr>
+                ))}
+                {/* Our row — entered in red ink, stamped */}
+                <tr className="text-ledger-red-dark" style={{ borderTop: "3px double rgba(22,34,62,0.5)" }}>
+                  <td className="py-4 pl-5 pr-2 font-mono text-xs tabular-nums">04</td>
+                  <td className="py-4 px-2">
+                    <div className="flex items-center gap-3">
+                      <span className="font-display font-semibold text-[0.9375rem]">ScaleGP</span>
+                      <span className="animate-stamp-in inline-flex -rotate-6 border-[1.5px] border-ledger-red-dark px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.18em]">
+                        Entered
+                      </span>
+                    </div>
+                    <div className="hidden sm:block font-mono text-[10px] mt-0.5 opacity-80">by SCALE X — this page</div>
+                    <div className="sm:hidden font-mono text-[10px] mt-0.5">No lock-in · No setup fee</div>
+                  </td>
+                  <td className="py-4 px-2 text-right font-mono text-[0.8125rem] font-semibold tabular-nums whitespace-nowrap">from RM 149</td>
+                  <td className="hidden sm:table-cell py-4 px-2 font-mono text-[0.8125rem] font-medium">None</td>
+                  <td className="hidden sm:table-cell py-4 pl-2 pr-5 font-mono text-[0.8125rem] font-medium">None</td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="border-t border-rule px-5 py-2.5">
+              <p className="font-mono text-[10px] text-muted-ink">
+                Compiled from publicly available pricing, March 2026. Full ruled comparison below.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Built-for-Malaysia Bar — honest early-stage framing, no fake metrics */}
-      <section className="py-10 px-6 border-y border-gray-100 bg-gray-50/50">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-xs text-gray-400 text-center mb-6 uppercase tracking-wider font-medium">Built for Malaysian GP practices</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { value: "MyKad", label: "Native registration" },
-              { value: "ICD-10", label: "Diagnosis coding" },
-              { value: "SST + PDPA", label: "Compliant" },
-              { value: "Cloud", label: "Nothing to install" },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-2xl md:text-3xl font-bold text-foreground">{stat.value}</div>
-                <div className="text-xs text-gray-400 mt-1">{stat.label}</div>
-              </div>
-            ))}
-          </div>
+      {/* Built-for-Malaysia strip — ruled cells, no invented metrics */}
+      <section className="border-y border-rule bg-paper-white px-6">
+        <div className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-4">
+          {[
+            { value: "MyKad", label: "Native registration" },
+            { value: "ICD-10", label: "Diagnosis coding" },
+            { value: "SST + PDPA", label: "Compliant" },
+            { value: "Cloud", label: "Nothing to install" },
+          ].map((stat, i) => (
+            <div key={stat.label} className={`px-6 py-7 border-rule ${i < 3 ? "md:border-r" : ""} ${i % 2 === 0 ? "border-r md:border-r" : ""} ${i < 2 ? "border-b md:border-b-0" : ""}`}>
+              <div className="font-display text-2xl md:text-[1.75rem] font-semibold text-foreground">{stat.value}</div>
+              <div className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-ink">{stat.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Product Showcase */}
-      <section className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-xl mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">See ScaleGP in action<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">Every screen is designed for speed and simplicity — built for busy clinic workflows.</p>
-          </div>
+      {/* Product showcase — the day's work, screen by screen */}
+      <section className="py-20 md:py-24 px-6">
+        <div className="max-w-[1200px] mx-auto">
+          <FolioHeader
+            folio="Folio 02 · Product"
+            title={
+              <>
+                The day&apos;s work, screen by screen<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="Consultation to dispensary to billing to the day's totals — every screen built for the pace of a working clinic."
+          />
 
           {/* EMR / Consultation */}
-          <div className="grid lg:grid-cols-2 gap-10 mb-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 mb-16 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 text-coral text-sm font-medium mb-4">
+              <div className="flex items-center gap-2.5 text-foreground mb-4">
                 <IconEMR />
-                Electronic Medical Records
+                <span className="font-mono text-xs uppercase tracking-[0.14em]">Electronic Medical Records</span>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Complete patient history, one screen</h3>
-              <p className="text-gray-500 leading-relaxed mb-4">View consultation notes, diagnoses, prescriptions, lab results, and visit history all in one place. No more flipping through paper files or switching between systems.</p>
-              <ul className="space-y-2 text-sm text-gray-500">
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>ICD-10 diagnosis coding with search</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Prescription templates for common cases</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Auto-generated referral letters & MCs</li>
+              <h3 className="font-display text-2xl font-semibold mb-3">Complete patient history, one screen</h3>
+              <p className="text-muted-ink leading-relaxed mb-5">
+                Consultation notes, diagnoses, prescriptions, lab results, and visit history in one place. No flipping
+                through paper files, no switching between systems.
+              </p>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
+                {["ICD-10 diagnosis coding with search", "Prescription templates for common cases", "Auto-generated referral letters & MCs"].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Tick className="w-4 h-4 text-foreground shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-xl shadow-gray-200/40 overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
-                <div className="flex gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400" /><span className="w-3 h-3 rounded-full bg-yellow-400" /><span className="w-3 h-3 rounded-full bg-green-400" /></div>
-                <span className="text-xs text-gray-400 ml-2 font-mono">cms.scalex.my — Consultation</span>
-              </div>
+            <LedgerPage reference="Consult" title="app.scalegp.my — Consultation">
               <div className="p-5">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between gap-3 mb-4">
                   <div>
                     <div className="text-sm font-semibold">Patient Consultation</div>
-                    <div className="text-xs text-gray-400">Ahmad bin Ismail &middot; 850612-**-5273</div>
+                    <div className="font-mono text-[11px] text-muted-ink mt-0.5">Ahmad bin Ismail · 850612-**-5273</div>
                   </div>
-                  <span className="text-xs bg-blue-50 text-blue-600 font-medium px-2.5 py-1 rounded-full">In Progress</span>
+                  <Chip tone="ink">In Progress</Chip>
                 </div>
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Blood Type</div>
-                    <div className="text-sm font-semibold">O+</div>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Allergies</div>
-                    <div className="text-sm font-semibold text-red-500">Penicillin</div>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Last Visit</div>
-                    <div className="text-sm font-semibold">12 Feb</div>
-                  </div>
+                <div className="grid grid-cols-3 gap-2.5 mb-3">
+                  {[
+                    { label: "Blood Type", value: "O+" },
+                    { label: "Allergies", value: "Penicillin", alert: true },
+                    { label: "Last Visit", value: "12 Feb" },
+                  ].map((f) => (
+                    <div key={f.label} className="border border-rule rounded-[2px] p-2.5">
+                      <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-1">{f.label}</div>
+                      <div className={`text-sm font-semibold ${f.alert ? "text-ledger-red-dark" : ""}`}>{f.value}</div>
+                    </div>
+                  ))}
                 </div>
-                <div className="space-y-3">
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Chief Complaint</div>
-                    <div className="text-sm text-gray-700">Persistent cough for 5 days, mild fever</div>
+                <div className="space-y-2.5">
+                  <div className="border border-rule rounded-[2px] p-2.5">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-1">Chief Complaint</div>
+                    <div className="text-sm">Persistent cough for 5 days, mild fever</div>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Diagnosis (ICD-10)</div>
+                  <div className="border border-rule rounded-[2px] p-2.5">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-1">Diagnosis (ICD-10)</div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded font-mono">J06.9</span>
-                      <span className="text-sm text-gray-700">Acute upper respiratory infection</span>
+                      <span className="font-mono text-xs border border-rule px-1.5 py-0.5">J06.9</span>
+                      <span className="text-sm">Acute upper respiratory infection</span>
                     </div>
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-3">
-                    <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-2">Prescription</div>
+                  <div className="border border-rule rounded-[2px] p-2.5">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-1.5">Prescription</div>
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-700">Amoxicillin 500mg</span>
-                        <span className="text-gray-400">TDS x 5 days</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-700">Paracetamol 500mg</span>
-                        <span className="text-gray-400">QID PRN</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-gray-700">Dextromethorphan 15mg</span>
-                        <span className="text-gray-400">TDS x 3 days</span>
-                      </div>
+                      {[
+                        ["Amoxicillin 500mg", "TDS x 5 days"],
+                        ["Paracetamol 500mg", "QID PRN"],
+                        ["Dextromethorphan 15mg", "TDS x 3 days"],
+                      ].map(([drug, dose]) => (
+                        <div key={drug} className="flex items-center justify-between text-xs">
+                          <span>{drug}</span>
+                          <span className="font-mono text-muted-ink">{dose}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-4">
-                  <button className="flex-1 bg-coral text-white text-xs font-medium py-2.5 rounded-lg">Generate MC</button>
-                  <button className="flex-1 bg-gray-100 text-gray-600 text-xs font-medium py-2.5 rounded-lg">Send to Dispensary</button>
+                  <span className="flex-1 bg-foreground text-background text-center font-mono text-[11px] uppercase tracking-[0.1em] py-2.5 rounded-[2px]">Generate MC</span>
+                  <span className="flex-1 border border-foreground/50 text-foreground text-center font-mono text-[11px] uppercase tracking-[0.1em] py-2.5 rounded-[2px]">Send to Dispensary</span>
                 </div>
               </div>
-            </div>
+            </LedgerPage>
           </div>
 
           {/* Inventory & Dispensary */}
-          <div className="grid lg:grid-cols-2 gap-10 mb-16 items-center">
-            <div className="order-2 lg:order-1 bg-white rounded-2xl border border-gray-200 shadow-xl shadow-gray-200/40 overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
-                <div className="flex gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400" /><span className="w-3 h-3 rounded-full bg-yellow-400" /><span className="w-3 h-3 rounded-full bg-green-400" /></div>
-                <span className="text-xs text-gray-400 ml-2 font-mono">cms.scalex.my — Inventory</span>
-              </div>
-              <div className="p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-sm font-semibold">Drug Inventory</div>
-                  <div className="flex gap-2">
-                    <span className="text-xs bg-red-50 text-red-500 font-medium px-2 py-1 rounded-full">3 Low Stock</span>
-                    <span className="text-xs bg-amber-50 text-amber-500 font-medium px-2 py-1 rounded-full">2 Expiring</span>
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 mb-16 items-center">
+            <div className="order-2 lg:order-1">
+              <LedgerPage reference="Stock" title="app.scalegp.my — Inventory">
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="text-sm font-semibold">Drug Inventory</div>
+                    <div className="flex gap-2">
+                      <Chip tone="red">3 Low Stock</Chip>
+                      <Chip>2 Expiring</Chip>
+                    </div>
                   </div>
-                </div>
-                <div className="overflow-hidden rounded-xl border border-gray-100">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="bg-gray-50 text-gray-500 text-left">
-                        <th className="px-3 py-2.5 font-medium">Drug Name</th>
-                        <th className="px-3 py-2.5 font-medium">Batch</th>
-                        <th className="px-3 py-2.5 font-medium">Stock</th>
-                        <th className="px-3 py-2.5 font-medium">Expiry</th>
-                        <th className="px-3 py-2.5 font-medium">Status</th>
+                      <tr className="border-y border-rule text-left font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink">
+                        <th className="py-2 pr-2 font-medium">Drug Name</th>
+                        <th className="hidden sm:table-cell py-2 px-2 font-medium">Batch</th>
+                        <th className="py-2 px-2 font-medium text-right">Stock</th>
+                        <th className="py-2 px-2 font-medium">Expiry</th>
+                        <th className="py-2 pl-2 font-medium">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -500,221 +637,231 @@ export default function Home() {
                         { drug: "Omeprazole 20mg", batch: "BT-2410", stock: "780", expiry: "Jan 2028", status: "OK" },
                         { drug: "Cetirizine 10mg", batch: "BT-2398", stock: "32", expiry: "Aug 2027", status: "Low" },
                       ].map((item) => (
-                        <tr key={item.batch} className="border-t border-gray-50">
-                          <td className="px-3 py-2.5 font-medium text-foreground">{item.drug}</td>
-                          <td className="px-3 py-2.5 text-gray-400 font-mono">{item.batch}</td>
-                          <td className="px-3 py-2.5 font-medium">{item.stock}</td>
-                          <td className="px-3 py-2.5 text-gray-400">{item.expiry}</td>
-                          <td className="px-3 py-2.5">
-                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium ${item.status === "OK" ? "bg-green-50 text-green-600" : item.status === "Low" ? "bg-red-50 text-red-500" : "bg-amber-50 text-amber-500"}`}>
-                              {item.status}
-                            </span>
+                        <tr key={item.batch} className="border-b border-rule/60">
+                          <td className="py-2.5 pr-2 font-medium">{item.drug}</td>
+                          <td className="hidden sm:table-cell py-2.5 px-2 font-mono text-muted-ink">{item.batch}</td>
+                          <td className="py-2.5 px-2 text-right font-mono tabular-nums">{item.stock}</td>
+                          <td className="py-2.5 px-2 font-mono text-muted-ink whitespace-nowrap">{item.expiry}</td>
+                          <td className={`py-2.5 pl-2 font-mono text-[10px] uppercase tracking-[0.1em] ${item.status === "Low" ? "font-semibold text-ledger-red-dark" : "text-muted-ink"}`}>
+                            {item.status}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </LedgerPage>
             </div>
             <div className="order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 text-coral text-sm font-medium mb-4">
+              <div className="flex items-center gap-2.5 text-foreground mb-4">
                 <IconInventory />
-                Inventory & Dispensary
+                <span className="font-mono text-xs uppercase tracking-[0.14em]">Inventory & Dispensary</span>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Track every pill, every batch</h3>
-              <p className="text-gray-500 leading-relaxed mb-4">Real-time stock levels, batch tracking, expiry alerts, and automatic deduction when dispensing. Know exactly what you have, what&apos;s running low, and what&apos;s about to expire.</p>
-              <ul className="space-y-2 text-sm text-gray-500">
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Auto-deduct stock on dispensing</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Low stock & expiry notifications</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Batch-level traceability</li>
+              <h3 className="font-display text-2xl font-semibold mb-3">Track every pill, every batch</h3>
+              <p className="text-muted-ink leading-relaxed mb-5">
+                Real-time stock levels, batch tracking, expiry alerts, and automatic deduction when dispensing. Know
+                exactly what you have, what&apos;s running low, and what&apos;s about to expire.
+              </p>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
+                {["Auto-deduct stock on dispensing", "Low stock & expiry notifications", "Batch-level traceability"].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Tick className="w-4 h-4 text-foreground shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
 
           {/* Billing */}
-          <div className="grid lg:grid-cols-2 gap-10 mb-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 mb-16 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 text-coral text-sm font-medium mb-4">
+              <div className="flex items-center gap-2.5 text-foreground mb-4">
                 <IconBilling />
-                Billing & Claims
+                <span className="font-mono text-xs uppercase tracking-[0.14em]">Billing & Claims</span>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Cash, panel, corporate — all handled</h3>
-              <p className="text-gray-500 leading-relaxed mb-4">Auto-generated bills from consultation data. Handle cash payments, panel claims (AIA, Allianz, Prudential, and more), and corporate billing with SST compliance baked in.</p>
-              <ul className="space-y-2 text-sm text-gray-500">
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Panel claim auto-submission</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>SST-compliant receipts</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Daily revenue reports</li>
+              <h3 className="font-display text-2xl font-semibold mb-3">Cash, panel, corporate — all handled</h3>
+              <p className="text-muted-ink leading-relaxed mb-5">
+                Auto-generated bills from consultation data. Handle cash payments, panel claims (AIA, Allianz,
+                Prudential, and more), and corporate billing with SST compliance baked in.
+              </p>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
+                {["Panel claim auto-submission", "SST-compliant receipts", "Daily revenue reports"].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Tick className="w-4 h-4 text-foreground shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-xl shadow-gray-200/40 overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
-                <div className="flex gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400" /><span className="w-3 h-3 rounded-full bg-yellow-400" /><span className="w-3 h-3 rounded-full bg-green-400" /></div>
-                <span className="text-xs text-gray-400 ml-2 font-mono">cms.scalex.my — Billing</span>
-              </div>
+            <LedgerPage reference="Bill" title="app.scalegp.my — Billing">
               <div className="p-5">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between gap-3 mb-4">
                   <div>
-                    <div className="text-sm font-semibold">Invoice #INV-20260316-004</div>
-                    <div className="text-xs text-gray-400">Ahmad bin Ismail &middot; Cash Payment</div>
+                    <div className="text-sm font-semibold font-mono">INV-20260316-004</div>
+                    <div className="font-mono text-[11px] text-muted-ink mt-0.5">Ahmad bin Ismail · Cash Payment</div>
                   </div>
-                  <span className="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Paid</span>
+                  <Chip tone="ink">Paid</Chip>
                 </div>
-                <div className="rounded-xl border border-gray-100 overflow-hidden mb-4">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-gray-50 text-gray-500 text-left">
-                        <th className="px-3 py-2.5 font-medium">Item</th>
-                        <th className="px-3 py-2.5 font-medium text-right">Qty</th>
-                        <th className="px-3 py-2.5 font-medium text-right">Amount</th>
+                <table className="w-full text-xs mb-3">
+                  <thead>
+                    <tr className="border-y border-rule text-left font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink">
+                      <th className="py-2 pr-2 font-medium">Item</th>
+                      <th className="py-2 px-2 font-medium text-right">Qty</th>
+                      <th className="py-2 pl-2 font-medium text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ["Consultation Fee", "1", "RM 35.00"],
+                      ["Amoxicillin 500mg (15 caps)", "15", "RM 12.00"],
+                      ["Paracetamol 500mg (20 tabs)", "20", "RM 4.00"],
+                      ["Dextromethorphan 15mg (9 tabs)", "9", "RM 6.00"],
+                      ["MC (1 day)", "1", "RM 0.00"],
+                    ].map(([item, qty, amount]) => (
+                      <tr key={item} className="border-b border-rule/60">
+                        <td className="py-2.5 pr-2">{item}</td>
+                        <td className="py-2.5 px-2 text-right font-mono tabular-nums text-muted-ink">{qty}</td>
+                        <td className="py-2.5 pl-2 text-right font-mono tabular-nums">{amount}</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-t border-gray-50">
-                        <td className="px-3 py-2.5">Consultation Fee</td>
-                        <td className="px-3 py-2.5 text-right">1</td>
-                        <td className="px-3 py-2.5 text-right font-medium">RM 35.00</td>
-                      </tr>
-                      <tr className="border-t border-gray-50">
-                        <td className="px-3 py-2.5">Amoxicillin 500mg (15 caps)</td>
-                        <td className="px-3 py-2.5 text-right">15</td>
-                        <td className="px-3 py-2.5 text-right font-medium">RM 12.00</td>
-                      </tr>
-                      <tr className="border-t border-gray-50">
-                        <td className="px-3 py-2.5">Paracetamol 500mg (20 tabs)</td>
-                        <td className="px-3 py-2.5 text-right">20</td>
-                        <td className="px-3 py-2.5 text-right font-medium">RM 4.00</td>
-                      </tr>
-                      <tr className="border-t border-gray-50">
-                        <td className="px-3 py-2.5">Dextromethorphan 15mg (9 tabs)</td>
-                        <td className="px-3 py-2.5 text-right">9</td>
-                        <td className="px-3 py-2.5 text-right font-medium">RM 6.00</td>
-                      </tr>
-                      <tr className="border-t border-gray-50">
-                        <td className="px-3 py-2.5">MC (1 day)</td>
-                        <td className="px-3 py-2.5 text-right">1</td>
-                        <td className="px-3 py-2.5 text-right font-medium">RM 0.00</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
-                  <span className="text-sm font-semibold">Total</span>
-                  <span className="text-lg font-bold">RM 57.00</span>
-                </div>
-                <div className="flex gap-2 mt-4">
-                  <button className="flex-1 bg-coral text-white text-xs font-medium py-2.5 rounded-lg">Print Receipt</button>
-                  <button className="flex-1 bg-gray-100 text-gray-600 text-xs font-medium py-2.5 rounded-lg">Submit Claim</button>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ borderTop: "3px double rgba(22,34,62,0.5)" }}>
+                      <td className="py-3 pr-2 font-semibold text-sm" colSpan={2}>
+                        Total
+                      </td>
+                      <td className="py-3 pl-2 text-right font-mono text-base font-semibold tabular-nums text-ledger-red-dark">RM 57.00</td>
+                    </tr>
+                  </tfoot>
+                </table>
+                <div className="flex gap-2">
+                  <span className="flex-1 bg-foreground text-background text-center font-mono text-[11px] uppercase tracking-[0.1em] py-2.5 rounded-[2px]">Print Receipt</span>
+                  <span className="flex-1 border border-foreground/50 text-foreground text-center font-mono text-[11px] uppercase tracking-[0.1em] py-2.5 rounded-[2px]">Submit Claim</span>
                 </div>
               </div>
-            </div>
+            </LedgerPage>
           </div>
 
           {/* Reports & Analytics */}
-          <div className="grid lg:grid-cols-2 gap-10 items-center">
-            <div className="order-2 lg:order-1 bg-white rounded-2xl border border-gray-200 shadow-xl shadow-gray-200/40 overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3 bg-gray-50 border-b border-gray-100">
-                <div className="flex gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400" /><span className="w-3 h-3 rounded-full bg-yellow-400" /><span className="w-3 h-3 rounded-full bg-green-400" /></div>
-                <span className="text-xs text-gray-400 ml-2 font-mono">cms.scalex.my — Dashboard</span>
-              </div>
-              <div className="p-5">
-                <div className="flex items-center justify-between mb-5">
-                  <div className="text-sm font-semibold">Today&apos;s Overview</div>
-                  <span className="text-xs text-gray-400">Monday, 16 Mar 2026</span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                  {[
-                    { label: "Patients", value: "47", change: "+12%" },
-                    { label: "Revenue", value: "RM 4,230", change: "+8%" },
-                    { label: "Claims", value: "18", change: "+5%" },
-                    { label: "MC Issued", value: "12", change: "-3%" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="bg-gray-50 rounded-lg p-3">
-                      <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">{stat.label}</div>
-                      <div className="text-lg font-bold">{stat.value}</div>
-                      <div className={`text-[11px] font-medium ${stat.change.startsWith("+") ? "text-green-500" : "text-red-400"}`}>{stat.change} vs last Mon</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3 mb-3">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-3">Revenue This Week</div>
-                  <div className="flex items-end gap-1.5 h-20">
-                    {[65, 48, 72, 55, 80, 45, 90].map((h, i) => (
-                      <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                        <div className={`w-full rounded-sm ${i === 6 ? "bg-coral" : "bg-gray-200"}`} style={{ height: `${h}%` }} />
-                        <span className="text-[9px] text-gray-400">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}</span>
-                      </div>
-                    ))}
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <div className="order-2 lg:order-1">
+              <LedgerPage reference="Day sheet" title="app.scalegp.my — Dashboard">
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="text-sm font-semibold">Today&apos;s Overview</div>
+                    <span className="font-mono text-[11px] text-muted-ink">Mon, 16 Mar 2026</span>
                   </div>
-                </div>
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-2">Top Diagnoses Today</div>
-                  <div className="space-y-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 border border-rule rounded-[2px] mb-3">
                     {[
-                      { name: "Upper Respiratory Infection", count: 14 },
-                      { name: "Hypertension follow-up", count: 9 },
-                      { name: "Gastritis", count: 7 },
-                      { name: "Type 2 Diabetes check", count: 5 },
-                    ].map((d) => (
-                      <div key={d.name} className="flex items-center justify-between text-xs">
-                        <span className="text-gray-600">{d.name}</span>
-                        <span className="text-gray-400 font-mono">{d.count}</span>
+                      { label: "Patients", value: "47", change: "+12%" },
+                      { label: "Revenue", value: "RM 4,230", change: "+8%" },
+                      { label: "Claims", value: "18", change: "+5%" },
+                      { label: "MC Issued", value: "12", change: "−3%" },
+                    ].map((stat, i) => (
+                      <div key={stat.label} className={`p-2.5 border-rule ${i < 3 ? "sm:border-r" : ""} ${i % 2 === 0 ? "border-r sm:border-r" : ""} ${i < 2 ? "border-b sm:border-b-0" : ""}`}>
+                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-1">{stat.label}</div>
+                        <div className="font-mono text-base font-semibold tabular-nums">{stat.value}</div>
+                        <div className="font-mono text-[10px] tabular-nums text-muted-ink">{stat.change} vs last Mon</div>
                       </div>
                     ))}
                   </div>
+                  <div className="border border-rule rounded-[2px] p-2.5 mb-2.5">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-3">Revenue This Week</div>
+                    <div className="flex gap-1.5 h-24">
+                      {[65, 48, 72, 55, 80, 45, 90].map((h, i) => (
+                        <div key={i} className="flex-1 flex flex-col justify-end items-center gap-1">
+                          <div className={`w-full ${i === 6 ? "bg-ledger-red" : "bg-rule"}`} style={{ height: `${h}%` }} />
+                          <span className="font-mono text-[9px] text-muted-ink">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="border border-rule rounded-[2px] p-2.5">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink mb-2">Top Diagnoses Today</div>
+                    <div className="space-y-1.5">
+                      {[
+                        { name: "Upper Respiratory Infection", count: 14 },
+                        { name: "Hypertension follow-up", count: 9 },
+                        { name: "Gastritis", count: 7 },
+                        { name: "Type 2 Diabetes check", count: 5 },
+                      ].map((d) => (
+                        <div key={d.name} className="flex items-center justify-between text-xs">
+                          <span>{d.name}</span>
+                          <span className="font-mono tabular-nums text-muted-ink">{d.count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </LedgerPage>
             </div>
             <div className="order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 text-coral text-sm font-medium mb-4">
+              <div className="flex items-center gap-2.5 text-foreground mb-4">
                 <IconReports />
-                Reports & Analytics
+                <span className="font-mono text-xs uppercase tracking-[0.14em]">Reports & Analytics</span>
               </div>
-              <h3 className="text-2xl font-bold mb-3">Know how your clinic is doing</h3>
-              <p className="text-gray-500 leading-relaxed mb-4">Daily collection summaries, patient visit trends, top diagnoses, medication usage, and revenue breakdowns. Make data-driven decisions instead of guessing.</p>
-              <ul className="space-y-2 text-sm text-gray-500">
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Daily, weekly, monthly views</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Branch-level comparison</li>
-                <li className="flex items-center gap-2"><svg className="w-4 h-4 text-coral shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Export to CSV or PDF</li>
+              <h3 className="font-display text-2xl font-semibold mb-3">Know how your clinic is doing</h3>
+              <p className="text-muted-ink leading-relaxed mb-5">
+                Daily collection summaries, patient visit trends, top diagnoses, medication usage, and revenue
+                breakdowns. Make data-driven decisions instead of guessing.
+              </p>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
+                {["Daily, weekly, monthly views", "Branch-level comparison", "Export to CSV or PDF"].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Tick className="w-4 h-4 text-foreground shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="py-24 px-6 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-xl mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Everything your clinic needs<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">One integrated system — patient registration, EMR, inventory, billing, and more.</p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature) => (
-              <div key={feature.title} className="group p-8 rounded-2xl bg-white border border-gray-100 hover:border-gray-200 hover:shadow-lg transition-all duration-300">
-                <div className="w-12 h-12 rounded-xl bg-gray-100 group-hover:bg-coral/10 flex items-center justify-center mb-5 text-gray-600 group-hover:text-coral transition-colors">
-                  {feature.icon}
+      {/* Features — the register */}
+      <section id="features" className="py-20 md:py-24 px-6 bg-paper-white border-y border-rule scroll-mt-16">
+        <div className="max-w-[1200px] mx-auto">
+          <FolioHeader
+            folio="Folio 03 · Register"
+            title={
+              <>
+                The register of features<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="Every line below is shipped and in daily use at a working clinic. Nothing on this page is a roadmap dressed up as a product — what isn't ready yet is filed separately, below."
+          />
+          <div className="grid md:grid-cols-2 md:gap-x-14 border-t border-rule">
+            {features.map((feature, i) => (
+              <div key={feature.title} className="flex gap-4 border-b border-rule py-6">
+                <span className="font-mono text-xs text-muted-ink tabular-nums pt-1 w-7 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-foreground shrink-0 pt-0.5">{feature.icon}</span>
+                <div>
+                  <h3 className="font-display text-[1.0625rem] font-medium mb-1.5">{feature.title}</h3>
+                  <p className="text-sm text-muted-ink leading-relaxed">{feature.description}</p>
                 </div>
-                <h3 className="text-lg font-semibold mb-3">{feature.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{feature.description}</p>
               </div>
             ))}
           </div>
 
-          {/* Coming Soon */}
-          <div className="mt-16">
-            <div className="flex items-center gap-3 mb-8">
-              <h3 className="text-xl font-semibold">Coming Soon</h3>
-              <span className="text-xs bg-coral/10 text-coral font-medium px-3 py-1 rounded-full">In Development</span>
+          {/* Coming soon — entered, not yet posted */}
+          <div className="mt-14">
+            <div className="flex items-center gap-3 mb-2">
+              <h3 className="font-display text-xl font-semibold">In development</h3>
+              <Chip>Not yet posted</Chip>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
-              {comingSoon.map((feature) => (
-                <div key={feature.title} className="relative p-6 rounded-2xl border border-dashed border-gray-200 bg-gray-50/50">
-                  <div className="w-10 h-10 rounded-lg bg-white border border-gray-100 flex items-center justify-center mb-4 text-gray-400">
-                    {feature.icon}
+            <p className="text-sm text-muted-ink mb-6 max-w-2xl">
+              Entered in the book, not yet delivered — we&apos;d rather label these honestly than tick them early.
+            </p>
+            <div className="grid md:grid-cols-2 md:gap-x-14 border-t border-dashed border-rule">
+              {comingSoon.map((feature, i) => (
+                <div key={feature.title} className="flex gap-4 border-b border-dashed border-rule py-5 text-muted-ink">
+                  <span className="font-mono text-xs tabular-nums pt-1 w-7 shrink-0">{String(features.length + i + 1).padStart(2, "0")}</span>
+                  <span className="shrink-0 pt-0.5 opacity-70">{feature.icon}</span>
+                  <div>
+                    <h4 className="font-display text-[1.0625rem] font-medium mb-1.5 text-foreground/80">{feature.title}</h4>
+                    <p className="text-sm leading-relaxed">{feature.description}</p>
                   </div>
-                  <h4 className="text-sm font-semibold mb-2">{feature.title}</h4>
-                  <p className="text-gray-400 text-xs leading-relaxed">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -722,155 +869,205 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="workflow" className="py-24 px-6 bg-foreground text-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-xl mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">From queue to checkout<span className="text-coral">.</span></h2>
-            <p className="text-gray-400 text-lg">A seamless daily workflow that keeps your clinic running efficiently.</p>
-          </div>
-          <div className="grid md:grid-cols-4 gap-8">
-            {workflow.map((item, i) => (
-              <div key={item.step} className="relative">
-                {i < workflow.length - 1 && (
-                  <div className="hidden md:block absolute top-6 left-[calc(100%_-_16px)] w-[calc(100%_-_32px)] border-t border-dashed border-gray-700" />
-                )}
-                <div className="w-12 h-12 rounded-full bg-coral/20 text-coral flex items-center justify-center text-sm font-mono font-bold mb-5">{item.step}</div>
-                <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
+      {/* How it works — a day at the counter, with the live queue page */}
+      <section id="workflow" className="py-20 md:py-24 px-6 scroll-mt-16">
+        <div className="max-w-[1200px] mx-auto">
+          <FolioHeader
+            folio="Folio 04 · Day sheet"
+            title={
+              <>
+                From queue to checkout<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="The daily workflow of a GP clinic, in the order it actually happens at the counter."
+          />
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div className="border-t border-rule">
+              {workflow.map((item) => (
+                <div key={item.step} className="flex gap-5 border-b border-rule py-6">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-ledger-red-dark pt-0.5 w-8 shrink-0">{item.step}</span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold mb-1.5">{item.title}</h3>
+                    <p className="text-sm text-muted-ink leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <LedgerPage reference="Queue" title="app.scalegp.my — Queue" spine>
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div className="text-sm font-semibold">Live Queue — Klinik Care 360</div>
+                    <div className="font-mono text-[11px] text-muted-ink mt-0.5">Monday, 16 Mar 2026 · Dr. Faizal</div>
+                  </div>
+                  <Chip tone="ink">5 patients</Chip>
+                </div>
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-y border-rule text-left font-mono text-[9px] uppercase tracking-[0.14em] text-muted-ink">
+                      <th className="py-2 pr-2 font-medium">No.</th>
+                      <th className="py-2 px-2 font-medium">Patient Name</th>
+                      <th className="py-2 px-2 font-medium hidden sm:table-cell">IC</th>
+                      <th className="py-2 pl-2 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {queuePatients.map((p) => (
+                      <tr key={p.no} className="border-b border-rule/60">
+                        <td className="py-2.5 pr-2 font-mono font-semibold tabular-nums">{p.no}</td>
+                        <td className="py-2.5 px-2">
+                          <div className="font-medium">{p.name}</div>
+                          <div className="font-mono text-muted-ink sm:hidden mt-0.5">{p.ic}</div>
+                        </td>
+                        <td className="py-2.5 px-2 font-mono text-muted-ink hidden sm:table-cell">{p.ic}</td>
+                        <td className={`py-2.5 pl-2 font-mono text-[10px] uppercase tracking-[0.1em] ${p.status === "Consulting" ? "font-semibold text-ledger-red-dark" : "text-muted-ink"}`}>
+                          {p.status}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="font-mono text-[10px] text-muted-ink mt-3">
+                  Mirrored live on the waiting-room TV display. Works offline; syncs on reconnect.
+                </p>
               </div>
-            ))}
+            </LedgerPage>
           </div>
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, fair pricing<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">No hidden fees. Transparent pricing that scales with your clinic.</p>
+      {/* Pricing — the rate card */}
+      <section id="pricing" className="py-20 md:py-24 px-6 bg-paper-white border-y border-rule scroll-mt-16">
+        <div className="max-w-[1200px] mx-auto">
+          <FolioHeader
+            folio="Folio 05 · Rate card"
+            title={
+              <>
+                Simple, fair pricing<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="Month-to-month, no lock-in, cancel anytime. Annual plans take 20% off and still refund pro-rata if you cancel. No hidden fees — the rate below is the rate."
+          />
+
+          {/* Billing cycle toggle — ruled segmented control */}
+          <div className="flex justify-center mb-12">
+            <div className="inline-flex border border-foreground/60 rounded-[2px] overflow-hidden" role="group" aria-label="Billing cycle">
+              <button
+                onClick={() => setBillingCycle("monthly")}
+                aria-pressed={billingCycle === "monthly"}
+                className={`px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${billingCycle === "monthly" ? "bg-foreground text-background" : "text-muted-ink hover:text-foreground"}`}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setBillingCycle("yearly")}
+                aria-pressed={billingCycle === "yearly"}
+                className={`px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] border-l border-foreground/60 transition-colors ${billingCycle === "yearly" ? "bg-foreground text-background" : "text-muted-ink hover:text-foreground"}`}
+              >
+                Yearly · −20%
+              </button>
+            </div>
           </div>
 
-          {/* Toggle */}
-          <div className="flex items-center justify-center gap-3 mb-12">
-            <button
-              onClick={() => setBillingCycle("monthly")}
-              className={`text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${billingCycle === "monthly" ? "bg-foreground text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingCycle("yearly")}
-              className={`text-sm font-medium px-5 py-2.5 rounded-full transition-colors flex items-center gap-2 ${billingCycle === "yearly" ? "bg-foreground text-white" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}
-            >
-              Yearly
-              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${billingCycle === "yearly" ? "bg-coral text-white" : "bg-coral/10 text-coral"}`}>
-                Save 20%
-              </span>
-            </button>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {/* Plan leaves */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto items-start">
             {plans.map((plan) => (
               <div
                 key={plan.name}
-                className={`relative p-8 rounded-2xl border-2 transition-all ${plan.highlighted ? "border-coral shadow-xl shadow-coral/10 scale-[1.02]" : "border-gray-100 hover:border-gray-200"}`}
+                className={`relative bg-paper-white rounded-[2px] p-7 ${
+                  plan.highlighted
+                    ? "border border-foreground outline outline-1 outline-offset-2 outline-foreground shadow-page-lift"
+                    : "border border-rule shadow-page-lift"
+                }`}
               >
                 {plan.highlighted && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-coral text-white text-xs font-semibold px-4 py-1 rounded-full">Most Popular</div>
+                  <div className="absolute -top-3 left-6 bg-paper-white px-1.5">
+                    <Chip tone="red">Most Popular</Chip>
+                  </div>
                 )}
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold mb-1">{plan.name}</h3>
-                  <p className="text-sm text-gray-400">{plan.description}</p>
+                <div className="border-b border-rule pb-5 mb-5">
+                  <h3 className="font-display text-lg font-semibold mb-1">{plan.name}</h3>
+                  <p className="text-sm text-muted-ink mb-5">{plan.description}</p>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-mono text-sm text-muted-ink">RM</span>
+                    <span className="font-mono text-[2.75rem] leading-none font-semibold tabular-nums">{plan.price}</span>
+                    <span className="font-mono text-sm text-muted-ink">/mo</span>
+                  </div>
+                  {"savings" in plan && plan.savings && (
+                    <p className="font-mono text-xs font-medium text-ledger-red-dark tabular-nums mt-2.5">{plan.savings}</p>
+                  )}
                 </div>
-                <div className="flex items-baseline gap-1 mb-2">
-                  <span className="text-sm text-gray-400">RM</span>
-                  <span className="text-4xl font-bold">{plan.price}</span>
-                  <span className="text-sm text-gray-400">/month</span>
-                </div>
-                {"savings" in plan && plan.savings && (
-                  <p className="text-xs text-coral font-medium mb-4">{plan.savings}</p>
-                )}
-                {!("savings" in plan) && <div className="mb-4" />}
-                <a
-                  href="#contact"
-                  className={`block text-center py-3 rounded-full text-sm font-medium transition-colors mb-8 ${plan.highlighted ? "bg-coral hover:bg-coral-dark text-white" : "bg-gray-100 hover:bg-gray-200 text-foreground"}`}
-                >
-                  {plan.cta}
-                </a>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5 mb-7">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 text-sm text-gray-600">
-                      <svg className="w-4 h-4 text-coral mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
+                    <li key={f} className="flex items-start gap-2.5 text-sm text-muted-ink">
+                      <Tick className="w-4 h-4 text-foreground mt-0.5 shrink-0" />
                       {f}
                     </li>
                   ))}
                 </ul>
+                <a
+                  href="#contact"
+                  className={`block text-center rounded-[2px] py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                    plan.highlighted
+                      ? "bg-foreground text-background hover:opacity-90"
+                      : "border-[1.5px] border-foreground text-foreground hover:bg-foreground hover:text-background"
+                  }`}
+                >
+                  {plan.cta}
+                </a>
               </div>
             ))}
           </div>
 
-          {/* Comparison Table */}
-          <div className="mt-20 max-w-5xl mx-auto">
-            <div className="text-center mb-10">
-              <h3 className="text-2xl font-bold mb-2">How ScaleGP compares<span className="text-coral">.</span></h3>
-              <p className="text-gray-500 text-sm">See what you actually get for your money across different providers.</p>
+          {/* Full comparison — the ledger's centerpiece, ruled and dated */}
+          <div id="compare" className="mt-20 max-w-5xl mx-auto scroll-mt-24">
+            <div className="mb-8">
+              <h3 className="font-display text-2xl md:text-3xl font-semibold mb-2">
+                The full comparison, ruled and dated<span className="text-ledger-red">.</span>
+              </h3>
+              <p className="text-muted-ink text-sm max-w-2xl">
+                What you actually get for the money, against named providers. Our column is ticked in red ink; where a
+                competitor&apos;s public materials don&apos;t say, the cell stays blank — we don&apos;t fill in other
+                people&apos;s ledgers.
+              </p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="bg-paper-white border border-rule rounded-[2px] shadow-page-lift overflow-x-auto">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b-2 border-gray-200">
-                    <th className="text-left py-4 pr-4 font-semibold text-gray-400 w-[200px]">Feature</th>
-                    <th className="py-4 px-3 text-center">
-                      <div className="font-bold text-foreground">ScaleGP</div>
-                      <div className="text-xs text-gray-400 font-normal">from RM 149/mo</div>
+                  <tr className="border-b-2 border-foreground/70 text-left">
+                    <th className="py-4 pl-5 pr-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink font-medium w-[220px]">Feature</th>
+                    <th className="py-4 px-3 text-center bg-background/60">
+                      <div className="font-display font-semibold">ScaleGP</div>
+                      <div className="font-mono text-[10px] text-muted-ink font-normal tabular-nums mt-0.5">from RM 149/mo</div>
                     </th>
                     <th className="py-4 px-3 text-center">
-                      <div className="font-medium text-gray-500">Budget CMS</div>
-                      <div className="text-xs text-gray-400 font-normal">RM 10–100/mo</div>
+                      <div className="font-medium text-muted-ink">Budget CMS</div>
+                      <div className="font-mono text-[10px] text-muted-ink font-normal tabular-nums mt-0.5">RM 10–100/mo</div>
                     </th>
                     <th className="py-4 px-3 text-center">
-                      <div className="font-medium text-gray-500">Mid-Range CMS</div>
-                      <div className="text-xs text-gray-400 font-normal">RM 125–390/mo</div>
+                      <div className="font-medium text-muted-ink">Mid-Range CMS</div>
+                      <div className="font-mono text-[10px] text-muted-ink font-normal tabular-nums mt-0.5">RM 125–390/mo</div>
                     </th>
-                    <th className="py-4 px-3 text-center">
-                      <div className="font-medium text-gray-500">Enterprise CMS</div>
-                      <div className="text-xs text-gray-400 font-normal">RM 599+/mo</div>
+                    <th className="py-4 px-3 pr-5 text-center">
+                      <div className="font-medium text-muted-ink">Enterprise CMS</div>
+                      <div className="font-mono text-[10px] text-muted-ink font-normal tabular-nums mt-0.5">RM 599+/mo</div>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    { feature: "Transparent Pricing", scalegp: true, budget: "Varies", mid: false, enterprise: false },
-                    { feature: "No Setup Fee", scalegp: true, budget: false, mid: "Varies", enterprise: false },
-                    { feature: "No Lock-in Contract", scalegp: true, budget: "Varies", mid: "Varies", enterprise: false },
-                    { feature: "MyKad Auto-Registration", scalegp: true, budget: false, mid: true, enterprise: true },
-                    { feature: "Full EMR & ICD-10", scalegp: true, budget: false, mid: true, enterprise: true },
-                    { feature: "Inventory & Batch Tracking", scalegp: true, budget: false, mid: "Varies", enterprise: true },
-                    { feature: "Panel Billing & Claims", scalegp: true, budget: false, mid: true, enterprise: true },
-                    { feature: "QR-Verified MC & Letters", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
-                    { feature: "TV Queue Display", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
-                    { feature: "Post-Visit WhatsApp + Documents", scalegp: true, budget: false, mid: false, enterprise: "Varies" },
-                    { feature: "Google Review Engine", scalegp: true, budget: false, mid: false, enterprise: false },
-                    { feature: "Loyalty Rewards & Retention", scalegp: true, budget: false, mid: false, enterprise: false },
-                    { feature: "Multi-Branch Dashboard", scalegp: "Coming", budget: false, mid: "Varies", enterprise: true },
-                    { feature: "Cloud-Based (No Install)", scalegp: true, budget: "Varies", mid: true, enterprise: "Varies" },
-                    { feature: "Reports & Analytics", scalegp: true, budget: "Basic", mid: true, enterprise: true },
-                    { feature: "Priority Support", scalegp: true, budget: false, mid: "Varies", enterprise: true },
-                  ].map((row) => (
-                    <tr key={row.feature} className="border-b border-gray-100">
-                      <td className="py-3.5 pr-4 text-gray-600 font-medium">{row.feature}</td>
+                  {comparisonRows.map((row) => (
+                    <tr key={row.feature} className="border-b border-rule last:border-b-0">
+                      <td className="py-3.5 pl-5 pr-4 font-medium">{row.feature}</td>
                       {[row.scalegp, row.budget, row.mid, row.enterprise].map((val, i) => (
-                        <td key={i} className={`py-3.5 px-3 text-center ${i === 0 ? "bg-coral/5" : ""}`}>
+                        <td key={i} className={`py-3.5 px-3 text-center ${i === 0 ? "bg-background/60" : ""} ${i === 3 ? "pr-5" : ""}`}>
                           {val === true ? (
-                            <svg className="w-5 h-5 text-coral mx-auto" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+                            <Tick className={`w-4 h-4 mx-auto ${i === 0 ? "text-ledger-red-dark" : "text-muted-ink"}`} />
                           ) : val === false ? (
-                            <svg className="w-5 h-5 text-gray-200 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                            <span aria-label="Not offered" className="font-mono text-rule select-none">
+                              —
+                            </span>
                           ) : (
-                            <span className="text-xs text-gray-400 font-medium">{val}</span>
+                            <span className="font-mono text-[11px] text-muted-ink">{val}</span>
                           )}
                         </td>
                       ))}
@@ -878,192 +1075,217 @@ export default function Home() {
                   ))}
                 </tbody>
               </table>
+              <div className="border-t border-rule px-5 py-3">
+                <p className="font-mono text-[10px] text-muted-ink leading-relaxed">
+                  Based on publicly available pricing and features as of March 2026. Budget CMS: Klinify, Arbirage,
+                  SihatKu. Mid-range: kumoDoc, Aoikumo, Cliniko. Enterprise: PowerClinic, CxSYS, Plato.
+                </p>
+              </div>
             </div>
-            <div className="mt-8 text-center">
-              <p className="text-xs text-gray-400 mb-4">Based on publicly available pricing and features as of March 2026. Budget CMS includes Klinify, Arbirage, SihatKu. Mid-range includes kumoDoc, Aoikumo, Cliniko. Enterprise includes PowerClinic, CxSYS, Plato.</p>
-              <a href="#contact" className="inline-flex items-center justify-center bg-coral hover:bg-coral-dark text-white text-sm font-medium px-8 py-3.5 rounded-full transition-colors">
-                Get More Value — Request a Demo
-                <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            <div className="mt-10 text-center">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 bg-foreground text-background rounded-[2px] px-8 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.14em] hover:opacity-90 transition-opacity"
+              >
+                Request a Demo
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Why we built this — honest founder story instead of fake testimonials */}
-      <section id="why" className="py-24 px-6 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="inline-block text-xs font-bold uppercase tracking-widest text-coral mb-3">Founding partners welcome</span>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Built inside a working clinic<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">Not yet another SaaS pitch — every feature here was designed because the clinic actually needed it.</p>
+      {/* Why we built this — the honest memo */}
+      <section id="why" className="py-20 md:py-24 px-6 scroll-mt-16">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-3">
+            <Chip>Founding partners welcome</Chip>
+          </div>
+          <FolioHeader
+            folio="Folio 06 · Memo"
+            title={
+              <>
+                Built inside a working clinic<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="Not another SaaS pitch — every feature here exists because the clinic actually needed it."
+          />
+          <div className="border-t border-rule mb-12">
+            {[
+              {
+                title: "Live in a real GP clinic",
+                body: "ScaleGP runs daily at a working Malaysian GP practice — patient registration, billing, panel claims, dispensary, the lot. We use what we ship.",
+              },
+              {
+                title: "Ship every week",
+                body: "When the clinic team hits a rough edge, we usually fix it the same week. Friction at the front desk is what shapes the roadmap — not enterprise feature lists.",
+              },
+              {
+                title: "Honest about the early stage",
+                body: "No fake numbers, no fluff testimonials — you'll notice this page doesn't have any. We're early. Onboard now and we'll work directly with you to make ScaleGP fit your clinic.",
+              },
+            ].map((entry, i) => (
+              <div key={entry.title} className="flex gap-5 border-b border-rule py-6">
+                <span className="font-mono text-xs text-muted-ink tabular-nums pt-1 w-7 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="font-display text-lg font-semibold mb-1.5">{entry.title}</h3>
+                  <p className="text-sm text-muted-ink leading-relaxed">{entry.body}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-10">
-            <div className="p-6 rounded-2xl bg-white border border-gray-100">
-              <div className="text-3xl mb-3">🩺</div>
-              <h3 className="font-semibold mb-2">Live in a real GP clinic</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">ScaleGP runs daily at a working Malaysian GP practice — patient registration, billing, panel claims, dispensary, the lot. We use what we ship.</p>
-            </div>
-            <div className="p-6 rounded-2xl bg-white border border-gray-100">
-              <div className="text-3xl mb-3">⚡</div>
-              <h3 className="font-semibold mb-2">Ship every week</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">When the clinic team hits a rough edge, we usually fix it the same week. Friction at the front desk is what shapes the roadmap — not enterprise feature lists.</p>
-            </div>
-            <div className="p-6 rounded-2xl bg-white border border-gray-100">
-              <div className="text-3xl mb-3">🤝</div>
-              <h3 className="font-semibold mb-2">Honest about the early stage</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">No fake numbers, no fluff testimonials. We're early. Onboard now and we'll work directly with you to make ScaleGP fit your clinic.</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-coral/20 rounded-2xl p-8 text-center">
-            <h3 className="text-xl font-semibold mb-2">Be one of our first clinic partners</h3>
-            <p className="text-sm text-gray-500 mb-5 max-w-2xl mx-auto">
-              We're onboarding a small group of Malaysian GP clinics this year — direct access to the team, custom feature requests, and locked-in launch pricing.
+          <div className="bg-paper-white border border-rule rounded-[2px] ledger-spine p-8 text-center">
+            <h3 className="font-display text-xl font-semibold mb-2">Be one of our first clinic partners</h3>
+            <p className="text-sm text-muted-ink mb-6 max-w-xl mx-auto leading-relaxed">
+              We&apos;re onboarding a small group of Malaysian GP clinics this year — direct access to the team, custom
+              feature requests, and locked-in launch pricing.
             </p>
-            <a href="#contact" className="inline-flex items-center justify-center bg-foreground hover:bg-gray-800 text-white text-sm font-medium px-6 py-3 rounded-full transition-colors">
+            <a
+              href="#contact"
+              className="inline-flex items-center border-[1.5px] border-foreground rounded-[2px] px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-foreground hover:bg-foreground hover:text-background transition-colors"
+            >
               Get a Demo
             </a>
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="py-24 px-6">
+      {/* FAQ — ruled rows */}
+      <section id="faq" className="py-20 md:py-24 px-6 bg-paper-white border-y border-rule scroll-mt-16">
         <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Frequently asked questions<span className="text-coral">.</span></h2>
-            <p className="text-gray-500 text-lg">Common questions from clinic owners considering ScaleGP.</p>
-          </div>
-          <div className="space-y-4">
-            {[
-              {
-                q: "How long does it take to set up ScaleGP for my clinic?",
-                a: "Most clinics are up and running within 1–2 days. We handle the initial setup, data migration from your existing system, and provide on-site or remote training for your staff."
-              },
-              {
-                q: "Can I migrate my existing patient records into ScaleGP?",
-                a: "Yes. We support data migration from most major clinic systems used in Malaysia. Our team will handle the migration process to ensure no patient data is lost."
-              },
-              {
-                q: "Is my clinic data safe and PDPA compliant?",
-                a: "Absolutely. All data is encrypted at rest and in transit, stored on secure cloud servers, and fully compliant with Malaysia's Personal Data Protection Act (PDPA). We perform regular security audits."
-              },
-              {
-                q: "Do I need to install any software or hardware?",
-                a: "ScaleGP is fully cloud-based — you only need a web browser. It works on any computer, tablet, or phone. For MyKad scanning, we support standard USB card readers. For the queue display, any TV with a browser will do."
-              },
-              {
-                q: "What happens if my internet goes down?",
-                a: "ScaleGP includes offline resilience for critical functions. Queued patients and in-progress consultations remain accessible. Once connectivity is restored, everything syncs automatically."
-              },
-              {
-                q: "Can I use ScaleGP for panel claims (AIA, Allianz, etc.)?",
-                a: "Yes. ScaleGP supports digital panel claim submission for major insurers in Malaysia. Claims that used to take hours of manual work can be submitted in minutes."
-              },
-              {
-                q: "Is there a contract or lock-in period?",
-                a: "No. All plans are month-to-month with no lock-in. You can cancel anytime. Annual plans offer a 20% discount but can still be cancelled with a prorated refund."
-              },
-            ].map((faq, i) => (
-              <details key={i} className="group border border-gray-200 rounded-xl overflow-hidden">
-                <summary className="flex items-center justify-between px-6 py-5 cursor-pointer text-left hover:bg-gray-50 transition-colors">
-                  <span className="text-sm font-semibold pr-4">{faq.q}</span>
-                  <svg className="w-5 h-5 text-gray-400 shrink-0 transition-transform group-open:rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
+          <FolioHeader
+            folio="Folio 07 · Q&A"
+            title={
+              <>
+                Questions, answered plainly<span className="text-ledger-red">.</span>
+              </>
+            }
+            sub="Common questions from clinic owners considering ScaleGP."
+          />
+          <div className="border-t border-rule">
+            {faqs.map((faq, i) => (
+              <details key={i} className="group border-b border-rule">
+                <summary className="flex items-baseline gap-4 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="font-mono text-xs text-muted-ink tabular-nums w-7 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-display text-[1.0625rem] font-medium flex-1 pr-4">{faq.q}</span>
+                  <span className="font-mono text-lg text-muted-ink shrink-0 transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
                 </summary>
-                <div className="px-6 pb-5 text-sm text-gray-500 leading-relaxed">{faq.a}</div>
+                <div className="pb-5 pl-11 pr-8 text-sm text-muted-ink leading-relaxed">{faq.a}</div>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contact Form */}
-      <section id="contact" className="py-24 px-6 bg-foreground text-white">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-start">
+      {/* Contact — open an entry */}
+      <section id="contact" className="py-20 md:py-24 px-6 scroll-mt-16">
+        <div className="max-w-[1200px] mx-auto grid lg:grid-cols-2 gap-14 lg:gap-20 items-start">
           <div>
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">Get in touch<span className="text-coral">.</span></h2>
-            <p className="text-gray-400 text-lg mb-8 leading-relaxed">
-              Want to see how ScaleGP works for your clinic? Fill in the form and our team will reach out to schedule a personalised walkthrough.
-            </p>
-            <div className="space-y-5">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-5 h-5 text-coral" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold mb-1">Email</div>
-                  <span className="text-gray-400 text-sm">hello@scalex.my</span>
-                </div>
+            <FolioHeader
+              folio="Folio 08 · New entry"
+              title={
+                <>
+                  Open an entry for your clinic<span className="text-ledger-red">.</span>
+                </>
+              }
+              sub="Fill in the form and our team will reach out to schedule a personalised walkthrough for your clinic."
+            />
+            <div className="border-t border-rule">
+              <div className="flex items-baseline gap-4 border-b border-rule py-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink w-28 shrink-0">Email</span>
+                <a href="mailto:hello@scalex.my" className="font-mono text-sm hover:underline underline-offset-4 decoration-ledger-red">
+                  hello@scalex.my
+                </a>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-5 h-5 text-coral" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold mb-1">Response Time</div>
-                  <span className="text-gray-400 text-sm">We typically reply within a few hours</span>
-                </div>
+              <div className="flex items-baseline gap-4 border-b border-rule py-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink w-28 shrink-0">Response</span>
+                <span className="text-sm text-muted-ink">We typically reply within a few hours</span>
               </div>
-            </div>
-            <div className="mt-10">
-              <a
-                href="https://wa.me/60184004086?text=Hi%2C%20I%27m%20interested%20in%20ScaleGP%20for%20my%20clinic."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center bg-[#25D366] hover:bg-[#1da851] text-white text-sm font-medium px-6 py-3 rounded-full transition-colors"
-              >
-                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
-                Or just WhatsApp us directly
-              </a>
+              <div className="flex items-baseline gap-4 border-b border-rule py-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink w-28 shrink-0">WhatsApp</span>
+                <a
+                  href="https://wa.me/60184004086?text=Hi%2C%20I%27m%20interested%20in%20ScaleGP%20for%20my%20clinic."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm hover:underline underline-offset-4 decoration-ledger-red"
+                >
+                  <svg className="w-4 h-4 text-[#1da851]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d={whatsAppPath} />
+                  </svg>
+                  Message us directly
+                </a>
+              </div>
             </div>
           </div>
-          <form className="bg-white/5 backdrop-blur rounded-2xl p-8 border border-white/10 space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+
+          <form className="bg-paper-white border border-rule rounded-[2px] ledger-spine p-8 space-y-6">
+            <div className="flex items-center justify-between border-b border-rule pb-3 -mt-1">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em]">Demo Request Form</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink">SGP-2026</span>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Full Name</label>
-                <input type="text" placeholder="Dr. Ahmad" className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-coral/40 focus:border-coral/40 transition-all" />
+                <label htmlFor="cf-name" className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mb-1">
+                  Full Name
+                </label>
+                <input id="cf-name" name="name" type="text" placeholder="Dr. Ahmad" className="ledger-input" />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1.5">Phone Number</label>
-                <input type="tel" placeholder="01X-XXX XXXX" className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-coral/40 focus:border-coral/40 transition-all" />
+                <label htmlFor="cf-phone" className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mb-1">
+                  Phone Number
+                </label>
+                <input id="cf-phone" name="phone" type="tel" placeholder="01X-XXX XXXX" className="ledger-input" />
               </div>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Email</label>
-              <input type="email" placeholder="doctor@clinic.com" className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-coral/40 focus:border-coral/40 transition-all" />
+              <label htmlFor="cf-email" className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mb-1">
+                Email
+              </label>
+              <input id="cf-email" name="email" type="email" placeholder="doctor@clinic.com" className="ledger-input" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Clinic Name</label>
-              <input type="text" placeholder="Klinik Care 360" className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-coral/40 focus:border-coral/40 transition-all" />
+              <label htmlFor="cf-clinic" className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mb-1">
+                Clinic Name
+              </label>
+              <input id="cf-clinic" name="clinic" type="text" placeholder="Klinik Care 360" className="ledger-input" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">How can we help?</label>
-              <textarea rows={3} placeholder="Tell us about your clinic — number of branches, current system, what you're looking for..." className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-coral/40 focus:border-coral/40 transition-all resize-none" />
+              <label htmlFor="cf-message" className="block font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mb-1">
+                How can we help?
+              </label>
+              <textarea
+                id="cf-message"
+                name="message"
+                rows={3}
+                placeholder="Tell us about your clinic — number of branches, current system, what you're looking for..."
+                className="ledger-input resize-none"
+              />
             </div>
-            <button type="submit" className="w-full bg-coral hover:bg-coral-dark text-white font-medium py-3.5 rounded-full transition-colors text-sm mt-2">
-              Request a Demo
-            </button>
-            <p className="text-xs text-gray-500 text-center">We&apos;ll get back to you within 24 hours.</p>
+            <div className="flex flex-col items-center gap-3 pt-2">
+              <Stamp as="button" label="Request" sublabel="a Demo" />
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink">We reply within 24 hours</p>
+            </div>
           </form>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-6 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8 mb-10">
+      <footer className="px-6 pt-14 pb-10 border-t border-rule bg-paper-white">
+        <div className="max-w-[1200px] mx-auto">
+          <div className="grid md:grid-cols-4 gap-10 mb-12">
             <div>
               <Image src="/logo.png" alt="ScaleGP" width={110} height={28} />
-              <p className="text-sm text-gray-400 mt-3 leading-relaxed">Clinic management system built for Malaysian GP practices.</p>
-              <p className="text-xs text-gray-400 mt-2">by SCALE X AGENCY</p>
+              <p className="text-sm text-muted-ink mt-4 leading-relaxed">Clinic management system built for Malaysian GP practices.</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink mt-3">by SCALE X AGENCY</p>
             </div>
             <div>
-              <h4 className="text-sm font-semibold mb-4">Product</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
+              <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] border-b border-rule pb-2 mb-4">Product</h4>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
                 <li><a href="#features" className="hover:text-foreground transition-colors">Features</a></li>
                 <li><a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a></li>
                 <li><a href="#workflow" className="hover:text-foreground transition-colors">How It Works</a></li>
@@ -1071,45 +1293,51 @@ export default function Home() {
               </ul>
             </div>
             <div>
-              <h4 className="text-sm font-semibold mb-4">Company</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
+              <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] border-b border-rule pb-2 mb-4">Company</h4>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
                 <li><a href="#" className="hover:text-foreground transition-colors">About SCALE X</a></li>
                 <li><a href="#contact" className="hover:text-foreground transition-colors">Contact</a></li>
                 <li><a href="#" className="hover:text-foreground transition-colors">Careers</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="text-sm font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm text-gray-400">
+              <h4 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] border-b border-rule pb-2 mb-4">Legal</h4>
+              <ul className="space-y-2.5 text-sm text-muted-ink">
                 <li><a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a></li>
                 <li><a href="#" className="hover:text-foreground transition-colors">Terms of Service</a></li>
                 <li><a href="https://www.pdp.gov.my" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">PDPA Malaysia</a></li>
               </ul>
             </div>
           </div>
-          <div className="pt-8 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="text-sm text-gray-400">&copy; 2026 ScaleGP by SCALE X AGENCY. All rights reserved.</div>
-            <div className="flex items-center gap-4 text-gray-400">
-              <a href="https://wa.me/60184004086" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
-              </a>
-              <a href="#" className="hover:text-foreground transition-colors">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" /></svg>
-              </a>
-            </div>
+          <div className="pt-6 border-t border-rule flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="font-mono text-[11px] text-muted-ink">&copy; 2026 ScaleGP by SCALE X AGENCY. All rights reserved.</div>
+            <a
+              href="https://wa.me/60184004086"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="text-muted-ink hover:text-foreground transition-colors"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d={whatsAppPath} />
+              </svg>
+            </a>
           </div>
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button */}
+      {/* Floating WhatsApp button — a recognised affordance, hard shadow only */}
       <a
         href="https://wa.me/60184004086?text=Hi%2C%20I%27m%20interested%20in%20ScaleGP%20for%20my%20clinic."
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-40 bg-[#25D366] hover:bg-[#1da851] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 transition-all hover:scale-110"
+        className="fixed bottom-6 right-6 z-40 bg-[#25D366] hover:bg-[#1da851] text-white w-14 h-14 rounded-full flex items-center justify-center transition-colors"
+        style={{ boxShadow: "0 2px 0 rgba(22,34,62,0.2)" }}
         aria-label="Chat on WhatsApp"
       >
-        <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
+        <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+          <path d={whatsAppPath} />
+        </svg>
       </a>
     </div>
   );
