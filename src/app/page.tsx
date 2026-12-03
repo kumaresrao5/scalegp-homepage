@@ -149,7 +149,7 @@ const features = [
   { title: "QR-Code MC & Letters", description: "Generate medical certificates and referral letters with QR verification. Employers scan to verify — no more fake MCs.", icon: <IconQR /> },
   { title: "Reports & Analytics", description: "Daily collections, patient visits, top diagnoses, medication usage, and revenue breakdown. Data-driven decisions for your practice.", icon: <IconReports /> },
   { title: "TV Queue Display", description: "Connect any TV to show a live patient queue board in your waiting area. Patients see their number, reducing counter enquiries.", icon: <IconTV /> },
-  { title: "Post-Visit WhatsApp", description: "One-tap composer sends bill, MC, care sheet, follow-up reminders, and review link directly to the patient's WhatsApp after billing.", icon: <IconWhatsApp /> },
+  { title: "Post-Visit WhatsApp", description: "Once the bill is paid, the receipt and care sheet go to the patient's WhatsApp on their own. Two days later a check-in asks how they feel: \"Unwell\" flags the chat for your staff, \"Better\" gets your feedback link. Sent through Halo, our WhatsApp inbox for clinics.", icon: <IconWhatsApp /> },
   { title: "Google Review Engine", description: "Built-in feedback funnel — 5-star ratings redirect to your Google review page; lower ratings stay private. Track click-through and grow your online presence.", icon: <IconStar /> },
   { title: "Loyalty Rewards", description: "Auto-track visit milestones and reward returning patients. Configurable discount on every Nth visit — drives retention without staff effort.", icon: <IconLoyalty /> },
   { title: "Patient Documents on WhatsApp", description: "Bills, medical certificates, care sheets, and patient education guides become tap-to-view links — no printing, no email, no paper trail to chase.", icon: <IconShare /> },
@@ -185,7 +185,7 @@ const pricingData = {
       name: "Professional",
       price: "299",
       description: "For established clinics needing full features",
-      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Post-visit WhatsApp + patient documents", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
+      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Automatic WhatsApp receipts & check-ins", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
       cta: "Request a Demo",
       highlighted: true,
     },
@@ -212,7 +212,7 @@ const pricingData = {
       name: "Professional",
       price: "239",
       description: "For established clinics needing full features",
-      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Post-visit WhatsApp + patient documents", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
+      features: ["1 branch", "Up to 5 users", "Everything in Starter", "Full inventory & dispensary", "Panel billing & claims (AR aging + statements)", "QR-verified MC & letters", "TV queue display", "Automatic WhatsApp receipts & check-ins", "Google review engine + loyalty rewards", "Custom investigation packages", "Reports & analytics", "Priority support"],
       cta: "Request a Demo",
       highlighted: true,
       savings: "Save RM 720/yr",
@@ -288,6 +288,10 @@ const faqs = [
   {
     q: "Can I use ScaleGP for panel claims (AIA, Allianz, etc.)?",
     a: "Yes. ScaleGP supports digital panel claim submission for major insurers in Malaysia. Claims that used to take hours of manual work can be submitted in minutes.",
+  },
+  {
+    q: "Does it work with our clinic's WhatsApp number?",
+    a: "Yes, through Halo, our WhatsApp inbox for clinics. You keep your number and the WhatsApp Business app on your phone. ScaleGP sends receipts and the day-2 check-in through it automatically, patient replies land in one inbox the whole front desk can see, and anyone who replies STOP gets no more messages.",
   },
   {
     q: "Is there a contract or lock-in period?",
